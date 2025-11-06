@@ -1,6 +1,6 @@
 package com.daydreamdev.secondskill.common;
 
-import com.daydreamdev.secondskill.common.stockWithRedis.RedisKeysConstant;
+import com.daydreamdev.secondskill.common.StockWithRedis.RedisKeysConstant;
 import com.daydreamdev.secondskill.common.utils.RedisPoolUtil;
 import com.daydreamdev.secondskill.pojo.Stock;
 import com.daydreamdev.secondskill.service.api.StockService;
@@ -26,9 +26,9 @@ public class RedisPreheatRunner implements ApplicationRunner {
         Stock stock = stockService.getStockById(1);
 
         // 删除旧缓存
-        RedisPoolUtil.del(RedisKeysConstant.STOCK_COUNT + stock.getCount());
-        RedisPoolUtil.del(RedisKeysConstant.STOCK_SALE + stock.getSale());
-        RedisPoolUtil.del(RedisKeysConstant.STOCK_VERSION + stock.getVersion());
+        RedisPoolUtil.del(RedisKeysConstant.STOCK_COUNT + stock.getId());
+        RedisPoolUtil.del(RedisKeysConstant.STOCK_SALE + stock.getId());
+        RedisPoolUtil.del(RedisKeysConstant.STOCK_VERSION + stock.getId());
         //缓存预热
         int sid = stock.getId();
         RedisPoolUtil.set(RedisKeysConstant.STOCK_COUNT + sid, String.valueOf(stock.getCount()));

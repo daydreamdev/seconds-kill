@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秒杀活动</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .seckill-header {
+            text-align: center;
+            margin: 40px 0;
+            color: #333;
+        }
+        .seckill-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .seckill-timer {
+            font-size: 1.2em;
+            color: #e74c3c;
+            margin: 20px 0;
+        }
+        .seckill-product {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+            margin: 20px 0;
+        }
+        .product-info {
+            display: flex;
+            align-items: center;
+        }
+        .product-image {
+            width: 200px;
+            height: 200px;
+            background-color: #eee;
+            border-radius: 8px;
+            margin-right: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            color: #999;
+        }
+        .product-details {
+            flex: 1;
+        }
+        .product-name {
+            font-size: 1.8em;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        .product-price {
+            font-size: 2em;
+            color: #e74c3c;
+            margin-bottom: 10px;
+        }
+        .product-stock {
+            font-size: 1.2em;
+            color: #27ae60;
+            margin-bottom: 20px;
+        }
+        .seckill-btn {
+            background-color: #e74c3c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .seckill-btn:hover {
+            background-color: #c0392b;
+        }
+        .seckill-btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 1.1em;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="seckill-header">
+            <h1>限时秒杀活动</h1>
+            <div class="seckill-timer">
+                距离秒杀结束还有：<span id="timer">00:00:00</span>
+            </div>
+        </div>
+        <div class="seckill-product">
+            <div class="product-info">
+                <div class="product-image">📱</div>
+                <div class="product-details">
+                    <div class="product-name">智能手机</div>
+                    <div class="product-price">¥999</div>
+                    <div class="product-stock">库存：<span id="stock">50</span>件</div>
+                    <button class="seckill-btn" id="seckillBtn">立即秒杀</button>
+                    <div class="message" id="message"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 倒计时功能
+        function countdown() {
+            const endTime = new Date().getTime() + 3600000; // 1小时后结束
+            const timerElement = document.getElementById('timer');
+            
+            const interval = setInterval(() => {
+                const now = new Date().getTime();
+                const distance = endTime - now;
+                
+                if (distance < 0) {
+                    clearInterval(interval);
+                    timerElement.innerHTML = "秒杀已结束";
+                    document.getElementById('seckillBtn').disabled = true;
+                    return;
+                }
+                
+                const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+                
+                timerElement.innerHTML = 
+                    String(hours).padStart(2, '0') + ":" + 
+                    String(minutes).padStart(2, '0') + ":" + 
+                    String(seconds).padStart(2, '0');
+            }, 1000);
+        }
+        
+        // 初始化页面
+        function init() {
+            countdown();
+            
+            // 加载库存信息
+            fetch('/stock/1')
+                .then(response => response.json())
+                .then(data => {
+                    document.getElementById('stock').textContent = data.count;
+                })
+                .catch(error => console.error('加载库存失败:', error));
+        }
+        
+        // 秒杀按钮点击事件
+        document.getElementById('seckillBtn').addEventListener('click', () => {
+            const btn = document.getElementById('seckillBtn');
+            const message = document.getElementById('message');
+            
+            btn.disabled = true;
+            btn.textContent = "秒杀中...";
+            message.innerHTML = "";
+            
+            // 发送秒杀请求
+            fetch('/createOptimisticLimitOrder?sid=1', {
+                method: 'POST'
+            })
+            .then(response => response.text())
+            .then(result => {
+                if (result === 'SUCCESS') {
+                    message.className = 'message success';
+                    message.innerHTML = "秒杀成功！";
+                    // 更新库存
+                    const stockElement = document.getElementById('stock');
+                    stockElement.textContent = parseInt(stockElement.textContent) - 1;
+                } else {
+                    message.className = 'message error';
+                    message.innerHTML = "秒杀失败，请重试！";
+                    btn.disabled = false;
+                    btn.textContent = "立即秒杀";
+                }
+            })
+            .catch(error => {
+                message.className = 'message error';
+                message.innerHTML = "网络错误，请重试！";
+                btn.disabled = false;
+                btn.textContent = "立即秒杀";
+            });
+        });
+        
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>

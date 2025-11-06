@@ -20,4 +20,6 @@ public class Stock {
     private Integer sale;
 
     private Integer version;
+
+    private Integer status; // 0: 下架, 1: 上架
 }
