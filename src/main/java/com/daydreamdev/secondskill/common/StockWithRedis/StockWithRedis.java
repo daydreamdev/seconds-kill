@@ -1,4 +1,4 @@
-package com.daydreamdev.secondskill.common.stockWithRedis;
+package com.daydreamdev.secondskill.common.StockWithRedis;
 
 import com.daydreamdev.secondskill.common.utils.RedisPool;
 import com.daydreamdev.secondskill.common.utils.RedisPoolUtil;
@@ -26,10 +26,10 @@ public class StockWithRedis {
             jedis = RedisPool.getJedis();
             // 开始事务
             Transaction transaction = jedis.multi();
-            // 事务操作
-            RedisPoolUtil.decr(RedisKeysConstant.STOCK_COUNT + stock.getId());
-            RedisPoolUtil.incr(RedisKeysConstant.STOCK_SALE + stock.getId());
-            RedisPoolUtil.incr(RedisKeysConstant.STOCK_VERSION + stock.getId());
+            // 事务操作：直接使用同一个Jedis实例执行命令
+            transaction.decr(RedisKeysConstant.STOCK_COUNT + stock.getId());
+            transaction.incr(RedisKeysConstant.STOCK_SALE + stock.getId());
+            transaction.incr(RedisKeysConstant.STOCK_VERSION + stock.getId());
             // 结束事务
             List<Object> list = transaction.exec();
         } catch (Exception e) {

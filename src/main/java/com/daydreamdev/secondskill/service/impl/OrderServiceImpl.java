@@ -1,7 +1,7 @@
 package com.daydreamdev.secondskill.service.impl;
 
-import com.daydreamdev.secondskill.common.stockWithRedis.RedisKeysConstant;
-import com.daydreamdev.secondskill.common.stockWithRedis.StockWithRedis;
+import com.daydreamdev.secondskill.common.StockWithRedis.RedisKeysConstant;
+import com.daydreamdev.secondskill.common.StockWithRedis.StockWithRedis;
 import com.daydreamdev.secondskill.common.utils.RedisPoolUtil;
 import com.daydreamdev.secondskill.dao.StockOrderMapper;
 import com.daydreamdev.secondskill.pojo.Stock;
@@ -57,13 +57,16 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     public int createOptimisticOrder(int sid) throws Exception {
+        log.info("开始处理秒杀请求，商品ID: {}", sid);
         // 校验库存
         Stock stock = checkStock(sid);
+        log.info("库存校验通过，商品ID: {}, 当前库存: {}", sid, stock.getCount());
         // 乐观锁更新
         saleStockOptimstic(stock);
+        log.info("库存更新成功，商品ID: {}, 已售数量: {}", sid, stock.getSale() + 1);
         // 创建订单
         int id = createOrder(stock);
-
+        log.info("订单创建成功，商品ID: {}, 订单ID: {}", sid, id);
         return id;
     }
 
@@ -141,7 +144,7 @@ public class OrderServiceImpl implements OrderService {
     /**
      * 校验库存
      */
-    private Stock checkStock(int sid) throws Exception {
+private Stock checkStock(int sid) throws Exception {
         Stock stock = stockService.getStockById(sid);
         if (stock.getCount() < 1) {
             throw new RuntimeException("库存不足");

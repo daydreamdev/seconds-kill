@@ -1,10 +1,9 @@
 package com.daydreamdev.secondskill.dao;
 
 import com.daydreamdev.secondskill.pojo.Stock;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Update;
+import org.apache.ibatis.annotations.*;
+
+import java.util.List;
 
 /**
  * @auther G.Fukang
@@ -22,10 +21,20 @@ public interface StockMapper {
     @Select("SELECT * FROM stock WHERE id = #{id, jdbcType = INTEGER}")
     Stock selectByPrimaryKey(@Param("id") int id);
 
+    @Select("SELECT * FROM stock")
+    List<Stock> selectAll();
+
+    @Insert("INSERT INTO stock (name, count, sale, version, status) VALUES " +
+            "(#{name, jdbcType = VARCHAR}, #{count, jdbcType = INTEGER}, #{sale, jdbcType = INTEGER}, #{version, jdbcType = INTEGER}, #{status, jdbcType = INTEGER})")
+    int insertSelective(Stock stock);
+
     @Update("UPDATE stock SET count = #{count, jdbcType = INTEGER}, name = #{name, jdbcType = VARCHAR}, " +
-            "sale = #{sale,jdbcType = INTEGER},version = #{version,jdbcType = INTEGER} " +
+            "sale = #{sale,jdbcType = INTEGER},version = #{version,jdbcType = INTEGER}, status = #{status, jdbcType = INTEGER} " +
             "WHERE id = #{id, jdbcType = INTEGER}")
     int updateByPrimaryKeySelective(Stock stock);
+
+    @Delete("DELETE FROM stock WHERE id = #{id, jdbcType = INTEGER}")
+    int deleteByPrimaryKey(@Param("id") int id);
 
     /**
      * 乐观锁 version

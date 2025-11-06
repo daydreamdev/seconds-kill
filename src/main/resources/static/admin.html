@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秒杀后台管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin: 40px 0;
+            color: #333;
+        }
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .nav {
+            background-color: #3498db;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+        }
+        .nav ul li {
+            margin: 0 20px;
+            cursor: pointer;
+            font-size: 1.1em;
+        }
+        .nav ul li.active {
+            font-weight: bold;
+            text-decoration: underline;
+        }
+        .content {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            padding: 30px;
+        }
+        .section {
+            display: none;
+        }
+        .section.active {
+            display: block;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1em;
+        }
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1em;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        .table-container {
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: bold;
+        }
+        .message {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 1.1em;
+        }
+        .message.success {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        .message.error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>秒杀后台管理系统</h1>
+            <p>商品管理 | 库存管理 | 订单管理</p>
+        </div>
+        
+        <div class="nav">
+            <ul>
+                <li class="active" data-section="products">商品管理</li>
+                <li data-section="stock">库存管理</li>
+                <li data-section="orders">订单管理</li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <!-- 商品管理 -->
+            <div id="products" class="section active">
+                <h2>商品管理</h2>
+                <div class="form-group">
+                    <label for="productName">商品名称</label>
+                    <input type="text" id="productName" placeholder="请输入商品名称">
+                </div>
+                <div class="form-group">
+                    <label for="productPrice">商品价格</label>
+                    <input type="number" id="productPrice" placeholder="请输入商品价格">
+                </div>
+                <div class="form-group">
+                    <label for="productStatus">商品状态</label>
+                    <select id="productStatus">
+                        <option value="1">上架</option>
+                        <option value="0">下架</option>
+                    </select>
+                </div>
+                <button class="btn" onclick="addProduct()">添加商品</button>
+                <div class="table-container">
+                    <h3>商品列表</h3>
+                    <table id="productTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>名称</th>
+                                <th>价格</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="productTableBody">
+                            <!-- 商品数据将通过JavaScript加载 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 库存管理 -->
+            <div id="stock" class="section">
+                <h2>库存管理</h2>
+                <div class="form-group">
+                    <label for="stockProductId">商品ID</label>
+                    <input type="number" id="stockProductId" placeholder="请输入商品ID">
+                </div>
+                <div class="form-group">
+                    <label for="stockQuantity">库存数量</label>
+                    <input type="number" id="stockQuantity" placeholder="请输入库存数量">
+                </div>
+                <button class="btn" onclick="updateStock()">更新库存</button>
+                <div class="table-container">
+                    <h3>库存列表</h3>
+                    <table id="stockTable">
+                        <thead>
+                            <tr>
+                                <th>商品ID</th>
+                                <th>库存数量</th>
+                                <th>已售数量</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="stockTableBody">
+                            <!-- 库存数据将通过JavaScript加载 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- 订单管理 -->
+            <div id="orders" class="section">
+                <h2>订单管理</h2>
+                <div class="table-container">
+                    <h3>订单列表</h3>
+                    <table id="orderTable">
+                        <thead>
+                            <tr>
+                                <th>订单ID</th>
+                                <th>商品ID</th>
+                                <th>商品名称</th>
+                                <th>创建时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="orderTableBody">
+                            <!-- 订单数据将通过JavaScript加载 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 切换导航
+        document.querySelectorAll('.nav ul li').forEach(li => {
+            li.addEventListener('click', () => {
+                // 移除所有active类
+                document.querySelectorAll('.nav ul li').forEach(item => {
+                    item.classList.remove('active');
+                });
+                document.querySelectorAll('.section').forEach(section => {
+                    section.classList.remove('active');
+                });
+                // 添加当前active类
+                li.classList.add('active');
+                const sectionId = li.dataset.section;
+                document.getElementById(sectionId).classList.add('active');
+                // 加载对应数据
+                if (sectionId === 'products') {
+                    loadProducts();
+                } else if (sectionId === 'stock') {
+                    loadStock();
+                } else if (sectionId === 'orders') {
+                    loadOrders();
+                }
+            });
+        });
+        
+        // 添加商品
+        function addProduct() {
+            const name = document.getElementById('productName').value;
+            const price = document.getElementById('productPrice').value;
+            const status = document.getElementById('productStatus').value;
+            
+            if (!name || !price) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            // 发送请求到后端
+            fetch('/admin/product', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({name, price, status})
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert('商品添加成功');
+                    loadProducts();
+                    // 清空表单
+                    document.getElementById('productName').value = '';
+                    document.getElementById('productPrice').value = '';
+                } else {
+                    alert('商品添加失败：' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('添加商品失败:', error);
+                alert('添加商品失败');
+            });
+        }
+        
+        // 加载商品列表
+        function loadProducts() {
+            fetch('/admin/products')
+                .then(response => response.json())
+                .then(products => {
+                    const tbody = document.getElementById('productTableBody');
+                    tbody.innerHTML = '';
+                    products.forEach(product => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${product.id}</td>
+                            <td>${product.name}</td>
+                            <td>¥${product.price}</td>
+                            <td>${product.status === 1 ? '上架' : '下架'}</td>
+                            <td>
+                                <button class="btn" onclick="toggleProductStatus(${product.id}, ${product.status})">
+                                    ${product.status === 1 ? '下架' : '上架'}
+                                </button>
+                                <button class="btn btn-danger" onclick="deleteProduct(${product.id})">删除</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => {
+                    console.error('加载商品列表失败:', error);
+                });
+        }
+        
+        // 切换商品状态
+        function toggleProductStatus(id, status) {
+            const newStatus = status === 1 ? 0 : 1;
+            fetch(`/admin/product/${id}/status`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({status: newStatus})
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    loadProducts();
+                } else {
+                    alert('状态切换失败：' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('状态切换失败:', error);
+                alert('状态切换失败');
+            });
+        }
+        
+        // 删除商品
+        function deleteProduct(id) {
+            if (confirm('确定要删除该商品吗？')) {
+                fetch(`/admin/product/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        loadProducts();
+                    } else {
+                        alert('删除失败：' + result.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('删除失败:', error);
+                    alert('删除失败');
+                });
+            }
+        }
+        
+        // 更新库存
+        function updateStock() {
+            const productId = document.getElementById('stockProductId').value;
+            const quantity = document.getElementById('stockQuantity').value;
+            
+            if (!productId || !quantity) {
+                alert('请填写完整信息');
+                return;
+            }
+            
+            fetch('/admin/stock', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({productId, quantity})
+            })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    alert('库存更新成功');
+                    loadStock();
+                    // 清空表单
+                    document.getElementById('stockProductId').value = '';
+                    document.getElementById('stockQuantity').value = '';
+                } else {
+                    alert('库存更新失败：' + result.message);
+                }
+            })
+            .catch(error => {
+                console.error('库存更新失败:', error);
+                alert('库存更新失败');
+            });
+        }
+        
+        // 加载库存列表
+        function loadStock() {
+            fetch('/admin/stock')
+                .then(response => response.json())
+                .then(stockList => {
+                    const tbody = document.getElementById('stockTableBody');
+                    tbody.innerHTML = '';
+                    stockList.forEach(stock => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${stock.productId}</td>
+                            <td>${stock.quantity}</td>
+                            <td>${stock.sold}</td>
+                            <td>
+                                <button class="btn" onclick="editStock(${stock.productId})">编辑</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => {
+                    console.error('加载库存列表失败:', error);
+                });
+        }
+        
+        // 编辑库存
+        function editStock(productId) {
+            // 可以实现编辑功能
+            alert('编辑库存功能开发中...');
+        }
+        
+        // 加载订单列表
+        function loadOrders() {
+            fetch('/admin/orders')
+                .then(response => response.json())
+                .then(orders => {
+                    const tbody = document.getElementById('orderTableBody');
+                    tbody.innerHTML = '';
+                    orders.forEach(order => {
+                        const tr = document.createElement('tr');
+                        tr.innerHTML = `
+                            <td>${order.id}</td>
+                            <td>${order.productId}</td>
+                            <td>${order.productName}</td>
+                            <td>${new Date(order.createTime).toLocaleString()}</td>
+                            <td>
+                                <button class="btn" onclick="viewOrder(${order.id})">查看详情</button>
+                                <button class="btn btn-danger" onclick="deleteOrder(${order.id})">删除</button>
+                            </td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                })
+                .catch(error => {
+                    console.error('加载订单列表失败:', error);
+                });
+        }
+        
+        // 查看订单详情
+        function viewOrder(id) {
+            // 可以实现查看详情功能
+            alert('查看订单详情功能开发中...');
+        }
+        
+        // 删除订单
+        function deleteOrder(id) {
+            if (confirm('确定要删除该订单吗？')) {
+                fetch(`/admin/order/${id}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        loadOrders();
+                    } else {
+                        alert('删除失败：' + result.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('删除失败:', error);
+                    alert('删除失败');
+                });
+            }
+        }
+        
+        // 页面加载完成后初始化
+        window.onload = () => {
+            loadProducts();
+        };
+    </script>
+</body>
+</html>

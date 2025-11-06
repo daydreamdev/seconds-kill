@@ -6,6 +6,8 @@ import com.daydreamdev.secondskill.service.api.StockService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 /**
  * @auther G.Fukang
  * @date 6/7 12:45
@@ -24,25 +26,36 @@ public class StockServiceImpl implements StockService {
 
     @Override
     public Stock getStockById(int id) {
-
         return stockMapper.selectByPrimaryKey(id);
     }
 
     @Override
-    public int updateStockById(Stock stock) {
+    public List<Stock> getAllStocks() {
+        return stockMapper.selectAll();
+    }
 
+    @Override
+    public int addStock(Stock stock) {
+        return stockMapper.insertSelective(stock);
+    }
+
+    @Override
+    public int updateStockById(Stock stock) {
         return stockMapper.updateByPrimaryKeySelective(stock);
     }
 
     @Override
-    public int updateStockByOptimistic(Stock stock) {
+    public int deleteStockById(int id) {
+        return stockMapper.deleteByPrimaryKey(id);
+    }
 
+    @Override
+    public int updateStockByOptimistic(Stock stock) {
         return stockMapper.updateByOptimistic(stock);
     }
 
     @Override
     public int initDBBefore() {
-
         return stockMapper.initDBBefore();
     }
 }
